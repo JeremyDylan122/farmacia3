@@ -1,0 +1,47 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: ms-inventario
+  datasource:
+    url: jdbc:postgresql://${SUPABASE_DB_HOST:localhost}:${SUPABASE_DB_PORT:5432}/${SUPABASE_DB_NAME:postgres}?sslmode=${SUPABASE_DB_SSLMODE:require}
+    username: ${SUPABASE_DB_USER:postgres}
+    password: ${SUPABASE_DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: inventario
+        format_sql: true
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    create-schemas: true
+    default-schema: inventario
+    schemas: inventario
+    locations: classpath:db/migration
+
+services:
+  medicamentos:
+    url: ${SERVICES_MEDICAMENTOS_URL:http://localhost:8081}
+
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: full
+
+logging:
+  level:
+    com.farmacia.inventario: INFO
+    org.hibernate.SQL: WARN
+    org.springframework.cloud.openfeign: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
